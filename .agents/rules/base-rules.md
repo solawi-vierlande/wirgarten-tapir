@@ -106,6 +106,9 @@ Services: `web` (8000), `vite` (5173), `keycloak` (8080), `db` (5432), `redis` (
 - **Models** inherit `tapir.core.models.TapirModel` (nanoid IDs prevent cross-model ID mixups; `created_at`/
   `updated_at`). Keep model classes to their own fields; helper methods only if they reference just that object's
   fields.
+- **Member data disclosure**: when you add or change a model that stores data about a member (a foreign key to
+  `Member`/`TapirUser`, or personal data), check `tapir/core/services/member_data_disclosure_service.py`: add a
+  `DataSource`, update its fields, or exclude fields that must not be shown (secrets, tokens, other members' data).
 - **Business logic in service classes** under `tapir/<app>/services/`, not in views or models.
 - **`cache` parameter**: a plain `dict` passed through service functions as a per-request query cache. Create it at the
   origin (view `__init__`, first lines of a command) and pass it down. Request-scoped, so usually no invalidation; if
@@ -133,6 +136,10 @@ Services: `web` (8000), `vite` (5173), `keycloak` (8080), `db` (5432), `redis` (
 - **Annotate API views** with `@extend_schema(...)` and run `make schema`.
 - **Admin docs**: when adding, changing or removing an admin-visible feature, ask whether the admin documentation in
   `docs/admins/` should be updated.
+- **Test data generation**: when adding or updating a feature, ask whether test data generation
+  (`tapir/utils/services/test_data_generation/`, `populate` command) should be updated. Never write automated tests for
+  test data generation.
+- **Vocabulary**: name domain concepts in code, frontend texts and docs as in [docs/dev/glossary.md](docs/dev/glossary.md).
 - **Docs language**: admin documentation (`docs/admins/`) is written in German, developer documentation (`docs/dev/`) in
   English.
 - **Formatting**: Black / Prettier / DjHTML, enforced by pre-commit (`poetry run pre-commit install`).
