@@ -9,6 +9,9 @@ from tapir.configuration.parameter import get_parameter_value
 from tapir.core.config import THEME_VIERLANDE
 from tapir.pickup_locations.models import PickupLocationDeliveryCharge
 from tapir.utils.config import Organization
+from tapir.utils.services.test_data_generation.constants import (
+    HARVEST_SHARE_PRODUCT_TYPE_NAME,
+)
 from tapir.utils.services.test_data_generation.data_generator import DataGenerator
 from tapir.utils.services.test_data_generation.vierlande_generator import (
     VierlandeGenerator,
@@ -92,7 +95,9 @@ class TestVierlandeGenerator(TapirIntegrationTest):
         self.assertEqual(
             [230],
             list(
-                ProductCapacity.objects.filter(product_type__name="Ernteanteile")
+                ProductCapacity.objects.filter(
+                    product_type__name=HARVEST_SHARE_PRODUCT_TYPE_NAME
+                )
                 .values_list("capacity", flat=True)
                 .distinct()
             ),

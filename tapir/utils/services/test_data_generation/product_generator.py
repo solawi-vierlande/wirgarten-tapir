@@ -4,6 +4,9 @@ from tapir.bestell_wizard.models import ProductTypeAccordionInBestellWizard
 from tapir.core.exceptions import TapirImproperlyConfigured
 from tapir.pickup_locations.models import ProductBasketSizeEquivalence
 from tapir.utils.config import Organization
+from tapir.utils.services.test_data_generation.constants import (
+    HARVEST_SHARE_PRODUCT_TYPE_NAME,
+)
 from tapir.utils.services.test_data_generation.vierlande_generator import (
     VierlandeGenerator,
 )
@@ -87,7 +90,7 @@ class ProductGenerator:
             description_bestellwizard_short = file.read()
 
         ernteanteile = ProductType.objects.create(
-            name="Ernteanteil",
+            name=HARVEST_SHARE_PRODUCT_TYPE_NAME,
             delivery_cycle=WEEKLY[0],
             is_affected_by_jokers=True,
             description_bestellwizard_short=description_bestellwizard_short,

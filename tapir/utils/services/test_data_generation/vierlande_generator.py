@@ -17,6 +17,9 @@ from tapir.configuration.parameter import get_parameter_value
 from tapir.payments.services.mandate_reference_provider import MandateReferenceProvider
 from tapir.pickup_locations.tests.factories import PickupLocationDeliveryChargeFactory
 from tapir.utils.services.tapir_cache import TapirCache
+from tapir.utils.services.test_data_generation.constants import (
+    HARVEST_SHARE_PRODUCT_TYPE_NAME,
+)
 from tapir.wirgarten.models import (
     GrowingPeriod,
     Member,
@@ -61,7 +64,7 @@ class VierlandeGenerator:
     MEMBERSHIP_TYPE_ORDENTLICH_PRICE = Decimal("5.00")
     MEMBERSHIP_TYPE_FOERDER_PRICE = Decimal("0.00")
 
-    SEASON_CAPACITY_PER_PRODUCT_TYPE = {"Ernteanteile": 230}
+    SEASON_CAPACITY_PER_PRODUCT_TYPE = {HARVEST_SHARE_PRODUCT_TYPE_NAME: 230}
 
     # (name, base_price, size, count, base, description)
     # One subscription per share member: 194 * 1 + 13 * 2 + 1 * 3 = 223 assigned share
@@ -283,7 +286,7 @@ class VierlandeGenerator:
 
     @classmethod
     def generate_pickup_locations(cls):
-        ernteanteile = ProductType.objects.get(name="Ernteanteile")
+        ernteanteile = ProductType.objects.get(name=HARVEST_SHARE_PRODUCT_TYPE_NAME)
 
         today = datetime.date.today()
         valid_from = today - datetime.timedelta(days=today.weekday())
@@ -450,7 +453,9 @@ class VierlandeGenerator:
         )
         products_by_name = {
             product.name: product
-            for product in Product.objects.filter(type__name="Ernteanteile")
+            for product in Product.objects.filter(
+                type__name=HARVEST_SHARE_PRODUCT_TYPE_NAME
+            )
         }
 
         members_with_sizes = []
