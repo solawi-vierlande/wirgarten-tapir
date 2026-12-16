@@ -1176,6 +1176,47 @@ class TestBiddingRoundStatsService(TapirIntegrationTest):
             existing.id, {subscription.id for subscription in subscriptions}
         )
 
+    def test_buildAdminEvaluation_unstartedPeriodWithPreMaterializedRenewal_countsAutoRenewed(
+        self,
+    ):
+        # User scenario: the daily automatic renewal task already materialised
+        # the auto-renewed contract as a plain Subscription row (no round link),
+        # so "will be renewed" is empty while the period has not started.
+        bidding_round = BiddingRoundFactory.create()
+        period = bidding_round.growing_period
+        period.start_date = get_today(cache={}) + datetime.timedelta(days=30)
+        period.end_date = period.start_date + datetime.timedelta(days=364)
+        period.save()
+        product = ProductFactory.create(type=bidding_round.product_type)
+        self._create_product_price(product, bidding_round, size=1)
+        BiddingRoundProductPriceFactory.create(
+            round=bidding_round,
+            product=product,
+            reference_value=Decimal("80.00"),
+        )
+        BidFactory.create(
+            round=bidding_round, product=product, amount_1=Decimal("80.00")
+        )
+        pre_materialized = self._create_subscription(
+            member=MemberFactory.create(), product=product, round=bidding_round
+        )
+
+        with patch.object(
+            AutomaticSubscriptionRenewalService,
+            "get_subscriptions_that_will_be_renewed",
+            return_value=set(),
+        ):
+            evaluation = BiddingRoundStatsService.build_admin_evaluation(
+                bidding_round, cache={}
+            )
+
+        auto_member_ids = {entry["member_id"] for entry in evaluation["auto_renewed"]}
+        self.assertIn(pre_materialized.member_id, auto_member_ids)
+        self.assertNotEqual("0", evaluation["auto_renewed_per_year"])
+        self.assertGreaterEqual(
+            Decimal(evaluation["financing_projection"]["auto_shares"]), Decimal("1")
+        )
+
     def test_getAutoRenewedByMember_withRenewingSubscription_returnsFullDetails(
         self,
     ):
